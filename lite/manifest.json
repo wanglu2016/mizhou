@@ -1,0 +1,17 @@
+{
+  "file": "field-lite.bin.gz",
+  "size": 6769601,
+  "sha256": "d6f51c9604559d1eb42509c0563f382dd7384d8e0eb77fb2591f96ac978261fd",
+  "parts": [
+    {
+      "name": "part-00000.bin",
+      "size": 3900000,
+      "sha256": "3ea0416189e828434c0379c657cce7e3ed0e1ba8b3c3685701d0c398b8f46e67"
+    },
+    {
+      "name": "part-00001.bin",
+      "size": 2869601,
+      "sha256": "1a34eeed55a40fdedcce0ee433978af02ad438e9d1cc220a1da99279a60e2a7f"
+    }
+  ]
+}

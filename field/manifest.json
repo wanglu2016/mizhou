@@ -1,0 +1,27 @@
+{
+  "file": "field.bin.gz",
+  "size": 12030098,
+  "sha256": "99cd4f253a334aae31d8cf2b26b3193f57e9fa5a052fa60649e1835e610479ea",
+  "parts": [
+    {
+      "name": "part-00000.bin",
+      "size": 3900000,
+      "sha256": "ab185e9ea4ba76dee89c101adc2af71895278509c947e4bd511ac0b8b6161055"
+    },
+    {
+      "name": "part-00001.bin",
+      "size": 3900000,
+      "sha256": "babe9c37f5bc5736ba619576cbf318e3a0db7938ab03eeb84684eb7a5d0c23f0"
+    },
+    {
+      "name": "part-00002.bin",
+      "size": 3900000,
+      "sha256": "c0782e618ac71ce80e26f643d6e307cec9ddc8cea52d466776b37504fb30c6fe"
+    },
+    {
+      "name": "part-00003.bin",
+      "size": 330098,
+      "sha256": "fa6d31d4b18de8d1b9cf53ac8fb80a00e91bfcc19fdd80858a82670de5b05615"
+    }
+  ]
+}
