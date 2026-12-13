@@ -18,7 +18,7 @@ inline float vis(V p){
  auto r=&lightVolume[(k*NY+j)*NX+i];int B=NX*NY;
  return mix(mix(mix(r[0],r[1],u),mix(r[NX],r[NX+1],u),v),mix(mix(r[B],r[B+1],u),mix(r[B+NX],r[B+NX+1],u),v),t);
 }
-constexpr int steps=44;
+constexpr int steps=50;
 int ax,ay;
 struct Track{float q[steps+1];};
 vector<Track> fog;
@@ -35,6 +35,16 @@ void scatter(){
   for(int j=1;j<=steps;j++){
    V p=cam.pos+d*((j-.5f)*.91f);
    float l=vis(p);
+   float behind=3.72f*(seconds-21)-p.x;
+   if(p.z<8 && fabs(p.y)<18 && behind>0 && behind<105){
+    float h=p.z-3.2f-.86f*sinf(.043f*p.x-.2f)-1.36f*sinf(.021f*p.x);
+    float y=p.y-5.4f*sinf(.029f*p.x)-2.7f*sinf(.052f*p.x+.11f);
+    if(h<2.8f&&fabs(y)<5){
+     float opacity=sm(0,11,behind)*sm(105,74,behind)*sm(2.38f,.0f,h)*sm(4.8f,1.f,fabs(y));
+     float haze=tex.get((p.x-seconds*1.69f)*.042f,(y+.4f*p.x+h*1.6f-seconds*.55f)*.064f,3).x;
+     sum+=opacity*sat(.44f+1.57f*haze)*(11+26*l);
+    }
+   }
    sum+=l*(.77f+.32f*sm(10.f,2.f,p.z))*0.91f;k.q[j]=sum;
   }
  }

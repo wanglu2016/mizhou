@@ -155,7 +155,8 @@ def phase(idx,offset):
  return j
 def key_shapes():
  for idx,(rate,offset,fs) in morph.items():
-  n=len(fs);o=next(o for j,o,f in ani if j==idx)
+  n=len(fs);o=next((o for j,o,f in ani if j==idx),None)
+  if o is None:continue
   for i,p in enumerate(fs+[fs[0]]):
    block=o.shape_key_add(name='相位 %02d'%i,from_mix=False)
    block.data.foreach_set('co',p.ravel());block.interpolation='KEY_LINEAR'

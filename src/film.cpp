@@ -128,7 +128,7 @@ void bake(int quality){
   int lit=0;
   for(int j=0;j<count;j++){
    float t=(j+.5f)/count;V d=n*sqrtf(1-t)+(axis*cosf(ph)+b*sinf(ph))*sqrtf(t);ph+=2.39996f;
-   lit+=!occluded(land.scene,orig,d,(k==0?89.f:(leaves?4.4f:9.f))*(.28f+.72f*rnd(i+j)));
+   lit+=!occluded(land.scene,orig,d,(k==0?6.f:(leaves?4.4f:9.f))*(.28f+.72f*rnd(i+j)));
   }
   ao[i]=byte_t(255.f*lit/count+.1f);
  }
@@ -210,7 +210,15 @@ V shade(const SceneData&s,Ray&ray,V pos,V d,float dist,bool dynamic,bool bounce)
   int l=lod(footprint*freq*1550+.1f);
   V t=tex.get(A,B,l),g=tex.get((y-.51f*x)*freq*.21f,(z-.43f*x+y*.13f)*freq*.21f,max(0,l-2));
   float st=k==0||k==1||k==2||k==12?1.f:.54f;
-  if(k==10||k==7)st=.074f;
+  if(k==10)st=.074f;
+  if(k==7){
+   st=.22f;
+   float bx=x-(dynamic?(seconds-21)*3.72f:0);
+   float by=y-5.4f*sinf(.029f*x)-2.7f*sinf(.052f*x+.11f);
+   t=tex.get((bx-.32f*by)*1.39f,(z+.71f*by)*3.1f,l);
+   g=tex.get((by-.6f*bx)*.57f,(z+.23f*bx)*.51f,max(l-2,0));
+   al=al*(.955f+.08f*sat(t.x*3));
+  }
   if(k==0||k==1||k==2||k==12||k==3){
     float f=k==0?.109f:k==3?3.12f:2.46f;
     V r=tex.get((x-.68f*y+z*.071f)*f,(z*.79f+y*.81f+x*.074f)*f,lod(footprint*f*1450+.2f));
@@ -225,20 +233,28 @@ V shade(const SceneData&s,Ray&ray,V pos,V d,float dist,bool dynamic,bool bounce)
   }
   al=al*max(.21f,1+st*(t.x*1.05f+g.x*.83f));V dn={t.y+.48f*g.y,t.z+.44f*g.z,t.y*.38f-t.z*.89f};
   norm=unit(norm+dn*(st*1.32f));
-  if(k==0||k==1){
+  if(k==1){
    float moss=sm(.3f,.81f,g.x*1.04f+.42f*t.x+.34f*N.z);
    al=mix(al,al*V{.53f,.72f,.31f},moss);
    if(pos.z<.55f&&k==1){float wet=sm(.52,.035,pos.z);al=al*(1-.51f*wet);rough+=wet*.87f;}
   }
   if(k==2)rough=.055f;
  }
- if(k==10)rough=.99f;if(k==7)rough=.327f;
- V pt=pos+N*(k==0?.036f:k==2?.017f:.0045f);
+ if(k==10)rough=.99f;if(k==7)rough=.155f;
+ V pt=pos+N*(k==0?.011f:k==2?.017f:.0045f);
  float l=dot(norm,sun);bool lit=(l>-.04f||veg||k==9)&&!occluded(land.scene,pt,sun,780);
  if(lit &&actors && pos.z<28 && fabs(pos.y)<38)lit=!occluded(movegeo.scene,pt,sun,32);
  float skyLight=.18f+.82f*sat(.5f+.5f*N.z);
  if(veg){skyLight=.74f+.15f*fabs(N.z);l=.29f+.74f*fabs(l);}
- if(dynamic){ao=.62f+.33f*sat(norm.z);if(k==13)ao=1;}
+ if(dynamic){ao=.62f+.33f*sat(norm.z);if(k==13)ao=1;
+ if(k==7){
+  float light=0;
+  for(V v:{V{.64,.17,.74},V{-.31,-.71,.64},V{-.56,.51,.63}}){
+   V r=v+norm*.83f;
+   light+=!occluded(movegeo.scene,pos+norm*.007f,r,.33f);
+  }
+  ao*=.37f+.216f*light;
+ }}
  V amb=V{.395f,.516f,.677f}*(skyLight*(.06f+.94f*ao)) + V{.043,.036,.026}*(1.2f-.6f*N.z);
  float light=lit?max(0.f,l):0;
  float g=dot(norm,unit(sun-d));g=sq(sq(sq(sat(g))));float spec=rough*g*g*(.19f+rough*sq(g*g));
@@ -254,7 +270,7 @@ V shade(const SceneData&s,Ray&ray,V pos,V d,float dist,bool dynamic,bool bounce)
   out=mix(out,light,.067f+sq(sq(1.f-sat(-dot(d,norm))))*.55f);
  }
  if(k==14)out=al*4.5f;
- if(lit&&k==7){float rim=sq(sq(1-sat(-dot(norm,d))));out=out+V{.67f,.45f,.23f}*(rim*(.07f+.5f*light));}
+ if(lit&&k==7){float rim=sq(sq(1-sat(-dot(norm,d))));out=out+V{.48f,.32f,.16f}*(rim*(.07f+.5f*light));}
  return out;
 }
 V secondary(V p,V d,bool refract){
@@ -294,7 +310,7 @@ inline V trace(V d,float&depth){
  return air(shade(dyn?movegeo:land,ray,p,d,t,dyn,false),p,d,t);
 }
 V grade(V c,float vig){
- c=c*(1.067f*vig);c=mix(one*lum(c),c,.92f);
+ c=c*(.94f*vig);c=mix(one*lum(c),c,.855f);
  auto s=[](float x){x=max(0.f,x);return sqrtf(sat((x*(1.87f*x+.14f))/(x*(1.89f*x+.94f)+.19f)));};
  V p={s(c.x),s(c.y),s(c.z)};
  p=mix(p,V{.035f,.067f,.085f},.17f*sq(1-lum(p)))+V{.016f,.009f,-.012f}*lum(p);
@@ -309,7 +325,7 @@ void render(int f,Lens lens,bool first){
   float xx=x+.5f-width*.5f,yy=height*.5f-y-.5f;
   V d=unit(cam.d*cam.f+cam.r*(xx+jx)+cam.u*(yy+jy));float z;V col=trace(d,z);
   if(fogOn){
-   float sz=fabs(z);float fogDensity=beam(x,y,sz)*.00116f;
+   float sz=fabs(z);float fogDensity=beam(x,y,sz)*.00141f;
    col=col+V{1.28f,.91f,.55f}*(fogDensity*(.47f+1.58f*max(0.f,dot(d,sun))));
   }
   if(!first&&z>0){
@@ -331,9 +347,24 @@ void render(int f,Lens lens,bool first){
    V u=(pass[i-1].c+pass[i+1].c+pass[i+width].c+pass[i-width].c)*.25f;
    v=mix(v,u,pass[i].z<0?.37f:.145f);
   }
-  // FOCUS
+  if(frame>=792&&frame<912){
+   float focus=len(cam.d)*(1.671f-.23f*((frame-792)/120.f));float z=fabs(pass[i].z);
+   float r=min(1.f,2.1f*fabs(1/focus-1/max(.01f,z)))*width*.0071f;
+   if(r>1.f){
+    V sum=v;float count=1;
+    for(int k=0;k<19;k++){
+     float a=k*2.399963f;int xx=x+int(r*sqrtf((k+.5f)/19.f)*cosf(a)),yy=y+int(r*sqrtf((k+.5f)/19.f)*sinf(a));
+     if(xx<0||xx>=width||yy<0||yy>=height)continue;
+     Sample &q=pass[yy*width+xx];
+     if(z<2.6f||fabs(q.z)>2.3f){sum=sum+q.c;count+=1;}
+    }
+    v=sum/count;
+   }
+  }
   float vig=1.f-.81f*(sq((x-width*.5f)/width)+sq((y-height*.5f)/width));
   v=grade(v,vig);
+  float grain=(rnd(i+frame*43991)-.5f)*.013f;
+  v=clampv(v+V{grain,grain,grain});
   rgb[i]={(byte_t)(v.x*255+.5f),(byte_t)(v.y*255+.5f),(byte_t)(v.z*255+.5f)};
  }
  hist.swap(pass);
