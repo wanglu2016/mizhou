@@ -8,3 +8,7 @@
 
 ## 03 动画、工程与互动
 两次独立建场的 plain.bin 与 lens 分别一致。Blender 4.3.2 工程已有 18,256 个对象、10 段镜头及 6 台勘景相机，拍摄用脚本已嵌入。抽检了第 554 帧，独立混音可用。新增按角色名记录的 cues.json，修正重排对象后鹰的跟踪。第 0、3、4、5 段已经完成，其他段继续分段渲染。网页入口与影片需在验收后发布。复建时如需完整工程，在 src 目录依次执行 blender -b --python-exit-code 1 -P world.py、python3 soundscape.py、FINAL=1 blender -b --python-exit-code 1 -P world.py、python3 webpack.py。在第二次生成时使用同一个种子。交付前重新核验音轨、实际下载和页面。
+
+## 04 双窗和史料
+
+已有 0、1、3、4、5、6、8、9 八段成片素材，剩 2、7 段。GitHub 发布草稿已收到 Mizhou.blend、Mizhou.wav。两档网页场景通过公开网址的 parts.py check。检查了桌面和竖屏浏览器的换位、暂停移动、双窗与变速，新增 #meet 双向摄影机和 #pass 计时。考据见 notes/history.md。下一步复查两个版本的电影、发布主页、发布 v1.0 和下载复验。工程 SHA-256 为 61699df1f3bd50e5dd8ca3e733cddd0dabee44a169c306ee496c452faba458b6，音频为 de5696a6e9ef01af76ac48b0effd24b9d22c57291e637478e56f56d37f9fd201。

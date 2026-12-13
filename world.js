@@ -19,7 +19,13 @@ async function load(){
   }
   parts.push(b);bytes+=part.size;status('展开田野 · '+Math.floor(bytes*100/data.size)+'%',.72*bytes/data.size)
  }
- const stream=new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'));
+ const packed=new Blob(parts);
+ if(bytes!==data.size)throw Error('资源总长异常');
+ if(window.crypto?.subtle){
+  const h=await crypto.subtle.digest('SHA-256',await packed.arrayBuffer());
+  if(Array.from(new Uint8Array(h),q=>q.toString(16).padStart(2,'0')).join('')!==data.sha256)throw Error('合并校验失败');
+ }
+ const stream=packed.stream().pipeThrough(new DecompressionStream('gzip'));
  return new Response(stream).arrayBuffer()
 }
 const canvas=document.createElement('canvas'),context=canvas.getContext('webgl2',{alpha:false,antialias:!lite,powerPreference:'high-performance'});
@@ -97,11 +103,14 @@ float shadow(vec3 p,vec3 n){
  float e=max(abs(q.x-.5),abs(q.y-.5));
  if(e>=.5)return .82;
  float b=sz*.44+.00016*(1.-max(0.,dot(n,solar)));
- float a=0.;
- vec2 r=vec2(.66,-.66)*sz;
- a+=step(q.z-b,texture2D(dep,q.xy+r.xy).r);a+=step(q.z-b,texture2D(dep,q.xy-r.xy).r);
- a+=step(q.z-b,texture2D(dep,q.xy+r.xx).r);a+=step(q.z-b,texture2D(dep,q.xy-r.xx).r);
- return mix(.25*a,.82,smoothstep(.39,.5,e));
+ vec2 uv=q.xy/sz,center=floor(uv)+.5;
+ float a=0.,wt=0.;
+ for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
+   vec2 st=center+vec2(float(i),float(j)),g=1.5-abs(st-uv);
+   float f=g.x*g.y;
+   a+=f*step(q.z-b,texture2D(dep,st*sz).r);wt+=f;
+ }
+ return mix(a/wt,.82,smoothstep(.39,.5,e));
 }
 void main(){
  if(pass==1){gl_FragColor=vec4(1.);return;}
@@ -229,11 +238,17 @@ function size(){
  gl.setSize(innerWidth,innerHeight,false);dirty=true;
 }
 on(window,'resize',size);size();
-const viewNames=['道旁','前骑眼中','随骑眼中','鹰后','高冈','酒案','塘边','电影机位','追随','自由','乡人眼中'];
+const viewNames=['道旁','前骑眼中','随骑眼中','鹰后','高冈','酒案','塘边','电影机位','追随','自由','乡人眼中','相望'];
 const dir=v(),side=v(),targetPos=v();
 function track(index,dx,dy,dz){
  const it=actor[index],a=it.mat.elements;
  const f=atan2(a[1],a[0]);return v(it.x+dx*cos(f)-dy*sin(f),it.y+dx*sin(f)+dy*cos(f),it.z+dz)
+}
+// One rider, one stationary villager. Positions near the faces, slightly ahead of the mesh.
+function eyeLine(){
+ const b=actor[1],f=TAU*(1.5*t+b.shift),r=track(1,.225,-.138,2.085-.034*cos(2*(f-1.1)));
+ const w=track(observer,.24,0,.673);
+ return [w,r,66]
 }
 function preset(m){
  const h=actor[0];
@@ -252,6 +267,7 @@ function preset(m){
   const j=clamp(Math.round(24*t),0,1439)*7;
   return [v(...lens.subarray(j,j+3)),v(...lens.subarray(j+3,j+6)),360/pi*Math.atan(18/lens[j+6])]
  }
+ case 11:return eyeLine();
  case 10:return [track(observer,.21,0,.68),track(observer,9,.01,.39),69];
  case 8:return [track(0,6.3,-6.79,1.48),track(0,-.44,.27,1.45),46];
  }
@@ -267,7 +283,13 @@ function updateView(){
  side.crossVectors(dir,up).normalize();
  C.lookAt(targetPos.copy(C.position).add(dir));
 }
-function mark(){Array.from($('views').children).forEach((b,i)=>b.classList.toggle('on',mode===i))}
+function tag(){
+ $('splitTag').textContent=mode===11?(innerWidth>innerHeight?'马背望乡人':'马背望乡人　·　同一时刻'):'冈上 · 同一时刻'
+}
+function meet(){
+ experiment=false;travel(22.40);choose(11);pause(true);split(true);$('guide').hidden=true
+}
+function mark(){tag();Array.from($('views').children).forEach((b,i)=>b.classList.toggle('on',mode===i))}
 function free(){if(mode!==9){mode=9;mark()}dirty=true}
 function choose(i){
  if(i===9){free();return}
@@ -285,7 +307,7 @@ function travel(time){
 }
 function experimentStart(){experiment=true;travel(20.9);choose(0);pause(false);$('guide').hidden=true}
 function reset(){drag=null;keys={};last=0}
-$('views').replaceChildren();viewNames.forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.title=i<9?'快捷键 '+(i+1):'从这里接管镜头';b.onclick=()=>choose(i);$('views').append(b)});
+$('views').replaceChildren();viewNames.forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.title=i<9?'快捷键 '+(i+1):'从这里接管镜头';b.onclick=i===11?meet:()=>choose(i);$('views').append(b)});
 let exp=document.createElement('button');exp.textContent='等队尾';exp.onclick=experimentStart;$('views').append(exp);
 $('pause').onclick=()=>pause(!paused);
 $('twin').onclick=()=>split(!twin);
@@ -297,7 +319,7 @@ $('scrub').oninput=()=>{travel(+$('scrub').value);pause(true)};
 $('rate').onchange=()=>dirty=true;
 $('count').onchange=()=>{dirty=true;experiment=true};
 on(window,'keydown',e=>{
- if(!active||e.metaKey||e.ctrlKey||e.altKey||e.target.tagName==='SELECT')return;
+ if(!active||e.metaKey||e.ctrlKey||e.altKey||(e.target.tagName==='SELECT'&&!/^Key[WASDQEH]$/.test(e.code)))return;
  if(e.code==='Space'){e.preventDefault();if(!e.repeat)pause(!paused);return}
  if(e.code==='KeyH'&&!e.repeat)toggleUI(!hidden);
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();pause(true);travel(t+(e.key==='ArrowLeft'?-1:1)/24)}
@@ -417,7 +439,9 @@ function draw(now){
  if(key('W')||key('S')||key('D')||key('A')||key('Q')||key('E')){
   free();C.position.addScaledVector(dir,key('W')-key('S')).addScaledVector(side,key('D')-key('A')).addScaledVector(up,key('E')-key('Q'));
  }
- if(twin){
+ if(twin&&mode===11){
+  const [a,b]=eyeLine();other.position.copy(b);other.lookAt(a);other.userData.hfov=68;
+ }else if(twin){
   const n=+$('count').value,h=actor[0],dist=(h.x-actor[n-1].x)/2;
   other.position.set(h.x-dist-10,h.y-28-dist*.72,h.z+24+dist*.66);
   other.lookAt(h.x-dist,h.y*.4,4);other.userData.hfov=78;
@@ -441,7 +465,7 @@ function draw(now){
  if(experiment){
   const passed=actor.slice(0,num).filter(a=>a.x>=0).length,end=t-actor[num-1].x/3.72;
   $('info').textContent='过村口 '+passed+' / '+num+' 骑　·　首尾相隔 '+(end-21).toFixed(1)+' 秒　·　模拟';
- }else $('info').textContent=paused?'时间已停　·　仍可移动、换位或逐帧查看':mode===9?'自由飞行　·　点任一机位复位':(matchMedia('(pointer:coarse)').matches?'单指环顾　·　长按方向键移动':'拖动环顾　·　W A S D 移动　·　Q E 升降　·　空格暂停');
+ }else $('info').textContent=mode===11?'乡人望随骑　·　'+(paused?'按继续，目送他离开':'两台相机始终朝向对方'):paused?'时间已停　·　仍可移动、换位或逐帧查看':mode===9?'自由飞行　·　点任一机位复位':(matchMedia('(pointer:coarse)').matches?'单指环顾　·　长按方向键移动':'拖动环顾　·　W A S D 移动　·　Q E 升降　·　空格暂停');
  if(live&&!paused)voices.tick(t,C.position,side,num);
  dirty=false;
 }
@@ -451,7 +475,10 @@ function enter(hash,playSound){
  const exact=hash.includes('=');
  travel(exact?Number(hash.split('=')[1])||0:22.35);
  choose(exact?7:0);pause(exact);
- if(hash.startsWith('#take=')){updateView();free()}
+ if(hash.startsWith('#take=')){$('count').value='54';updateView();free()}
+ if(hash==='#meet')meet();
+ if(hash==='#pass')experimentStart();
+ if(mode===11)$('views').scrollLeft=$('views').scrollWidth;else $('views').scrollLeft=0;
  audioToggle(playSound);raf=requestAnimationFrame(draw)
 }
 function destroy(){

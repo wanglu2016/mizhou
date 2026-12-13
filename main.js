@@ -16,7 +16,7 @@ async function boot(lite){
 }
 async function route(){
  const here=location.hash;
- const world=/^#(world|lite|at=|take=)/.test(here),cin=here==='#film';
+ const world=/^#(world|lite|meet|pass|at=|take=)/.test(here),cin=here==='#film';
  if(!cin)film.pause();
  if(!world&&scene)scene.stop();
  $('viewer').hidden=true;$('loading').hidden=true;$('cinema').hidden=!cin;
@@ -45,8 +45,8 @@ $('retry').onclick=route;
 film.onplaying=()=>{$('filmStatus').textContent=''};
 film.onerror=()=>{$('filmStatus').textContent='影片读取失败，请刷新重试或下载原片。'};
 $('closeFilm').onclick=()=>location.hash=previous||'#home';
-$('enterFrame').onclick=()=>{film.pause();location.hash='#take='+film.currentTime.toFixed(4)};
-$('movie').onclick=()=>{previous='#take='+scene.time();film.currentTime=scene.time();location.hash='#film'};
+$('enterFrame').onclick=()=>{film.pause();location.hash='#take='+(Math.min(1439,Math.floor((film.currentTime+1e-6)*24))/24).toFixed(6)};
+$('movie').onclick=()=>{previous='#take='+scene.time();const pos=scene.time();if(!film.getAttribute('src'))film.src='Mizhou-web.mp4';if(film.readyState>=1)film.currentTime=pos;else film.addEventListener('loadedmetadata',()=>{film.currentTime=pos},{once:true});location.hash='#film'};
 $('back').onclick=()=>{location.hash='#home'};
 window.addEventListener('pointerdown',()=>{audioAllowed=true},{once:true});
 window.addEventListener('hashchange',route);
