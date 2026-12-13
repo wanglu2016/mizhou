@@ -1,0 +1,1 @@
+g++ -std=c++17 -Ofast -fno-strict-aliasing -march=native -fopenmp film.cpp -l:libembree4.so.4 -o film
