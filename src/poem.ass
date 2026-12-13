@@ -1,0 +1,30 @@
+[Script Info]
+Title: 江城子·密州出猎
+ScriptType: v4.00+
+PlayResX: 3840
+PlayResY: 2160
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+YCbCr Matrix: TV.709
+[V4+ Styles]
+Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
+Style: Title,Noto Serif CJK SC,202,&H00F1F8FF,&H00FFFFFF,&H820F161A,&H66121719,0,0,0,0,100,100,26,0,1,2,8,5,10,10,10,1
+Style: Author,Noto Serif CJK SC,72,&H00D2E8FF,&H00FFFFFF,&H7D122021,&H67202020,0,0,0,0,100,100,19,0,1,2,4,5,0,0,0,1
+Style: Verse,Noto Serif CJK SC,92,&H00ECF6FF,&H00FFFFFF,&H6E0C1516,&H52101819,0,0,0,0,100,100,12,0,1,3,5,2,50,50,126,1
+[Events]
+Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
+Dialogue: 0,0:00:00.42,0:00:05.52,Title,,0,0,0,,{\fad(920,760)\pos(1920,1016)\blur1}江城子·密州出猎
+Dialogue: 0,0:00:01.18,0:00:05.49,Author,,0,0,0,,{\fad(850,680)\pos(1920,1256)}熙宁八年　苏轼
+Dialogue: 0,0:00:05.94,0:00:09.53,Verse,,0,0,0,,{\fad(470,430)}老夫聊发少年狂
+Dialogue: 0,0:00:09.54,0:00:11.84,Verse,,0,0,0,,{\fad(240,270)}左牵黄
+Dialogue: 0,0:00:11.92,0:00:14.72,Verse,,0,0,0,,{\fad(290,350)}右擎苍
+Dialogue: 0,0:00:14.80,0:00:17.01,Verse,,0,0,0,,{\fad(300,280)}锦帽貂裘
+Dialogue: 0,0:00:17.10,0:00:20.88,Verse,,0,0,0,,{\fad(290,490)}千骑卷平冈
+Dialogue: 0,0:00:21.28,0:00:26.47,Verse,,0,0,0,,{\fad(510,480)}为报倾城随太守
+Dialogue: 0,0:00:27.13,0:00:32.20,Verse,,0,0,0,,{\fad(480,660)}亲射虎　看孙郎
+Dialogue: 0,0:00:33.10,0:00:37.89,Verse,,0,0,0,,{\fad(630,530)}酒酣胸胆尚开张
+Dialogue: 0,0:00:38.18,0:00:43.50,Verse,,0,0,0,,{\fad(510,620)}鬓微霜　又何妨
+Dialogue: 0,0:00:44.08,0:00:46.60,Verse,,0,0,0,,{\fad(340,270)}持节云中
+Dialogue: 0,0:00:46.74,0:00:50.59,Verse,,0,0,0,,{\fad(310,630)}何日遣冯唐
+Dialogue: 0,0:00:51.01,0:00:54.84,Verse,,0,0,0,,{\fad(400,430)}会挽雕弓如满月
+Dialogue: 0,0:00:54.93,0:00:59.50,Verse,,0,0,0,,{\fad(530,990)}西北望　射天狼

@@ -186,4 +186,5 @@ else:
  X,Y=np.meshgrid(np.linspace(-240,240,480),np.linspace(-200,200,80));surface('平冈',2,X,Y,height(X),(166,128,81))
 run('camera')
 run('export')
+if not quick:run('cues')
 if final:run('finish')
