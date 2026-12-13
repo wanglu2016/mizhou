@@ -1,9 +1,13 @@
 // Coordinates are Blender's world metres, +Z up and +Y north. See src/webpack.py.
 // Reuses the instancing, camera conventions and streaming approach of wanglu2016/xishan.
-window.Mizhou=async function(lite){
+window.Mizhou=async function(lite,forceCPU=false){
 const T=THREE,V=T.Vector3,M=T.Matrix4,up=new V(0,0,1),pi=Math.PI,TAU=2*pi,{sin,cos,atan2,hypot}=Math,
  clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),v=(...a)=>new V(...a),stage=$('stage');
 const status=(s,progress)=>{$('status').textContent=s;$('progress').value=progress};
+const canvas=document.createElement('canvas'),context=forceCPU?null:canvas.getContext('webgl2',{alpha:false,antialias:!lite,powerPreference:'high-performance'});
+const cpu=!context;
+if(cpu){lite=true;if(!window.MizhouCPU)await js('cpu.js')}
+const gl=cpu?window.MizhouCPU(canvas):new T.WebGLRenderer({canvas,context,alpha:false,antialias:!lite});
 const root=lite?'lite/':'field/';
 async function load(){
  status('正在展开密州',.01);
@@ -28,9 +32,6 @@ async function load(){
  const stream=packed.stream().pipeThrough(new DecompressionStream('gzip'));
  return new Response(stream).arrayBuffer()
 }
-const canvas=document.createElement('canvas'),context=canvas.getContext('webgl2',{alpha:false,antialias:!lite,powerPreference:'high-performance'});
-if(!context)throw Error('WebGL 2');
-const gl=new T.WebGLRenderer({canvas,context,alpha:false,antialias:!lite});
 gl.debug.onShaderError=(ctx,p,vs,fs)=>{console.error(ctx.getShaderInfoLog(vs),ctx.getShaderInfoLog(fs));$('info').textContent='绘制错误，请尝试轻量版'};
 const C=new T.PerspectiveCamera(53,1,.045,3400),other=C.clone(),world=new T.Scene(),sun=v(-.85,-.49,.294).normalize();
 C.up.copy(up);other.up.copy(up);
@@ -233,7 +234,7 @@ let active=false,dirty=true,t=22,paused=false,mode=0,live=false,twin=false,drag=
 const controls=new AbortController();
 function on(el,type,fn,opts={}){el.addEventListener(type,fn,{...opts,signal:controls.signal})}
 function size(){
- const cap=lite?560000:1540000;
+ const cap=cpu?224000:lite?560000:1540000;
  gl.setPixelRatio(Math.min(1.65,devicePixelRatio,Math.sqrt(cap/(innerWidth*innerHeight))));
  gl.setSize(innerWidth,innerHeight,false);dirty=true;
 }
@@ -298,6 +299,7 @@ function choose(i){
 function pause(p){paused=p;$('pause').textContent=p?'继续':'暂停';dirty=true;if(p)voices?.mute()}
 function split(q){twin=q;$('splitTag').hidden=!q||hidden;$('twin').classList.toggle('on',q);dirty=true}
 function toggleUI(q){
+ dirty=true;
  hidden=q;for(let el of [document.querySelector('header'),$('deck'),$('info')])el.hidden=q;
  $('reveal').hidden=!q;$('guide').hidden=true;$('splitTag').hidden=q||!twin;
 }
@@ -407,6 +409,7 @@ function prepare(shadow){
  const pos=C.position,num=+$('count').value;
  for(const {items,k,mesh,shifts,moving} of groups){
   let n=0;
+  if(cpu&&shadow&&(k===5||k===4||k===12||k===10)){mesh.visible=false;continue}
   if(shadow&&(k===0||k===8||k===13||k===1||(lite&&k===5))){mesh.visible=false;continue}
   for(let it of items){
    const {x,y,z,serial}=it;
@@ -414,7 +417,7 @@ function prepare(shadow){
    if(moving)it.bound.center.set(x,y,z+1);
    if(shadow?!sunFrustum.intersectsSphere(it.bound):!mainFrustum.intersectsSphere(it.bound)&&(!twin||!secondFrustum.intersectsSphere(it.bound)))continue;
    if(k===4||k===12||k===1||k===5||k===13){
-    let radius=(k===5?lite?36:61:k===1?40:k===13?300:lite?124:230);
+    let radius=cpu?(k===5?21:k===13?140:92):(k===5?lite?36:61:k===1?40:k===13?300:lite?124:230);
     if((x-pos.x)**2+(y-pos.y)**2>radius*radius&&(!twin||(x-other.position.x)**2+(y-other.position.y)**2>radius*radius))continue;
    }
    mesh.setMatrixAt(n,it.mat);if(moving)shifts.setX(n,it.shift);n++
@@ -440,7 +443,9 @@ function draw(now){
   free();C.position.addScaledVector(dir,key('W')-key('S')).addScaledVector(side,key('D')-key('A')).addScaledVector(up,key('E')-key('Q'));
  }
  if(twin&&mode===11){
-  const [a,b]=eyeLine();other.position.copy(b);other.lookAt(a);other.userData.hfov=68;
+  const [a,b]=eyeLine();other.position.copy(b);
+  if(innerHeight>innerWidth&&!hidden)a.z-=a.distanceTo(b)*.35;
+  other.lookAt(a);other.userData.hfov=68;
  }else if(twin){
   const n=+$('count').value,h=actor[0],dist=(h.x-actor[n-1].x)/2;
   other.position.set(h.x-dist-10,h.y-28-dist*.72,h.z+24+dist*.66);
@@ -466,6 +471,7 @@ function draw(now){
   const passed=actor.slice(0,num).filter(a=>a.x>=0).length,end=t-actor[num-1].x/3.72;
   $('info').textContent='过村口 '+passed+' / '+num+' 骑　·　首尾相隔 '+(end-21).toFixed(1)+' 秒　·　模拟';
  }else $('info').textContent=mode===11?'乡人望随骑　·　'+(paused?'按继续，目送他离开':'两台相机始终朝向对方'):paused?'时间已停　·　仍可移动、换位或逐帧查看':mode===9?'自由飞行　·　点任一机位复位':(matchMedia('(pointer:coarse)').matches?'单指环顾　·　长按方向键移动':'拖动环顾　·　W A S D 移动　·　Q E 升降　·　空格暂停');
+ if(cpu)$('line').textContent+='　·　兼容';
  if(live&&!paused)voices.tick(t,C.position,side,num);
  dirty=false;
 }
@@ -485,5 +491,5 @@ function destroy(){
  stop();controls.abort();for(const g of groups){g.mesh.material.uniforms.motion.value?.dispose();g.mesh.material.dispose();g.mesh.geometry.dispose();g.mesh.dispose()}
  target.dispose();gl.dispose();voices?.ac.close();canvas.remove()
 }
-return {enter,stop,destroy,lite,time:()=>t}
+return {enter,stop,destroy,lite,cpu,time:()=>t}
 };

@@ -59,7 +59,7 @@ python3 parts.py check rebuilt/field/manifest.json rebuilt/field
 python3 parts.py check rebuilt/lite/manifest.json rebuilt/lite
 ```
 
-将两份场景目录、cues.json 与 Mizhou-web.mp4 放进网页根目录，和 index.html、main.js、world.js、style.css、mark.svg、cover.jpg、three.min.js、Three-LICENSE.txt 一起部署。无需外部 CDN。两档都采用 GPU 实例和顶点形态纹理。减量包括地形降采样、草叶抽稀及轻量版的形变采样减少。若改动行列数、帧率、镜头、地形网格尺寸或采样间隔，也要同步检查 webpack.py、world.js、camera.py、record.sh 和 main.js 的假设。发布后可以复核每一段与整体。
+将两份场景目录、cues.json 与 Mizhou-web.mp4 放进网页根目录，和 index.html、main.js、world.js、cpu.js、style.css、mark.svg、cover.jpg、notes 下的三幅剧照、three.min.js、Three-LICENSE.txt 一起部署。无需外部 CDN。在支持 WebGL 2 的设备，两档都采用 GPU 实例和顶点形态纹理。软件兼容版读取轻量场景、实例矩阵和形态关键帧，以深度缓冲和光源视角的阴影图在 CPU 计算。减量包括地形降采样、草叶抽稀及轻量版的形变采样减少。若改动行列数、帧率、镜头、地形网格尺寸或采样间隔，也要同步检查 webpack.py、world.js、camera.py、record.sh 和 main.js 的假设。发布后可以复核每一段与整体。
 
 ```bash
 python3 parts.py check ../field/manifest.json https://wanglu2016.github.io/mizhou/field

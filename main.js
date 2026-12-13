@@ -9,14 +9,14 @@ for(let i=1;i<words.length;i++){
 }
 let scene=null,task=null,previous='',requested='',audioAllowed=false;
 function js(url){return new Promise((res,rej)=>{let s=document.createElement('script');s.onload=res;s.onerror=()=>rej(Error('脚本读取失败'));s.src=url;document.head.append(s)})}
-async function boot(lite){
+async function boot(lite,compat){
  if(!window.THREE)await js('three.min.js');
- if(!window.Mizhou)await js('world.js');
- return window.Mizhou(lite)
+ if(!window.Mizhou)await js('world.js?v=2');
+ return window.Mizhou(lite,compat)
 }
 async function route(){
  const here=location.hash;
- const world=/^#(world|lite|meet|pass|at=|take=)/.test(here),cin=here==='#film';
+ const world=/^#(world|lite|compat|meet|pass|at=|take=)/.test(here),cin=here==='#film';
  if(!cin)film.pause();
  if(!world&&scene)scene.stop();
  $('viewer').hidden=true;$('loading').hidden=true;$('cinema').hidden=!cin;
@@ -26,11 +26,12 @@ async function route(){
   film.play().catch(()=>{if(!film.error)$('filmStatus').textContent='点播放键开始观看。'});
  }else if(world){
   requested=here;
-  const lite=here==='#lite'||(!scene&&innerWidth<650&&here!=='#world');
+  const compat=here==='#compat';
+  const lite=compat||here==='#lite'||(!scene&&innerWidth<650&&here!=='#world');
   $('loading').hidden=false;$('retry').hidden=true;
   try{
-   if(scene&&((here==='#lite'&&!scene.lite)||(here==='#world'&&scene.lite))){scene.destroy();scene=null;task=null}
-   task??=boot(lite);scene=await task;
+   if(scene&&((compat&&!scene.cpu)||(here==='#lite'&&!scene.lite)||(here==='#world'&&scene.lite))){scene.destroy();scene=null;task=null}
+   task??=boot(lite,compat);scene=await task;
    if(location.hash!==here)return;
    $('loading').hidden=true;$('viewer').hidden=false;
    scene.enter(here,audioAllowed);

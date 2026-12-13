@@ -5,7 +5,7 @@
 <title>江城子 · 密州出猎　｜　熙宁八年</title>
 <meta name="description" content="在同一阵蹄声里，走到道旁，跃上马鞍，或飞到鹰的身后。苏轼《江城子·密州出猎》三维漫游与一分钟电影。">
 <meta name="theme-color" content="#161a17">
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <main id="home">
@@ -25,6 +25,11 @@
   <div class="prose"><h2>同一条路，有多长？</h2>
    <p>一队人马从眼前经过，路边的人等了二十多秒。对骑在队中的人，前面那件衣裳却几乎没动。点下面的词句，时间会停在相应的一刻。你可以从电影的机位走开。</p>
    <div id="verse"></div>
+   <div class="frames" aria-label="选择一帧，走出电影">
+    <a href="#take=13.5"><img loading="lazy" src="notes/hawk.jpg" width="672" height="378" alt="鹰与马队">13.5 秒　鹰下</a>
+    <a href="#take=23.5"><img loading="lazy" src="notes/road.jpg" width="672" height="378" alt="马队驶过村口">23.5 秒　村口</a>
+    <a href="#take=35.5"><img loading="lazy" src="notes/cups.jpg" width="672" height="378" alt="酒案与马蹄">35.5 秒　案边</a>
+   </div>
    <p class="margin"><a class="link" href="#meet">相望 ↗</a>　把时间停在第 22.4 秒。乡人看见马背上的人，马背上的人也能看见他。按继续，留意他们何时被隔开。</p><p class="margin"><a class="link" href="#pass">等队尾 ↗</a>　在路边等最后一匹马。把人数从五十四骑减到六骑，再听一遍。</p>
   </div>
   <div class="folio">下阕　<span>02</span></div>
@@ -33,8 +38,8 @@
    <p>另一首《祭常山回小猎》给了画面黄茅、皂旗、鹰兔和红叶。苏轼还在信里写到，猎后让东州壮士击掌顿足，吹笛击鼓唱词。你听到的笛鼓是为短片新写的音乐。</p>
    <details><summary>哪些有文献依据，哪些是创作？</summary><p>密州治所在今山东诸城。《超然台记》写到南望马耳、常山，北俯潍水。《雩泉记》说东武多风，水不容易留住。这里取一处城外浅冈，池塘、村庄、道路和树木的位置均为创作。没有把城南到州城的长路缩成一个院子。</p>
     <p>画面用虚构的乡民、随骑和观众。没有认定哪一骑是苏轼。五十四骑分十八排，马速、间距、装束、队列都属设定。孙郎射虎、云中持节和天狼沿用词里的典故，没有补拍成当日见闻。</p><a class="link" href="https://github.com/wanglu2016/mizhou/blob/main/notes/history.md">查阅考据、原典与造型依据 ↗</a></details>
-   <details><summary>怎样离开电影的镜头？</summary><p>在短片中按「从这一帧进入」，等模型展开，时间会暂停。拖动画面环顾，W A S D 移动，Q 降 E 升，按住 Shift 加速，空格暂停。移动会自动接管摄影机。数字键切换视角，按 H 隐藏操作栏。手机上按住方向按钮移动，单指拖动环顾。</p>
-   <p>这是一台能穿墙的自由摄影机。飞得太远或卡到物体里时，点击任一机位复位。高细节集中在道路两侧，山脊为远景。低性能设备可点轻量漫游或直接看片。</p></details>
+   <details><summary>怎样离开电影的镜头？</summary><p>在短片中按「从这一帧进入」，等模型展开，时间会暂停。拖动画面环顾，W A S D 移动，Q 降 E 升，按住 Shift 加速，空格暂停。移动会自动接管摄影机。数字键切换视角，按 H 隐藏操作栏。手机上按住方向按钮移动，单指拖动环顾。机位栏可向左滑动。</p>
+   <p>这是一台能穿墙的自由摄影机。飞得太远或卡到物体里时，点击任一机位复位。高细节集中在道路两侧，山脊为远景。设备无法启动 WebGL 2 时自动采用较低分辨率的软件绘制。若画面卡顿或空白，可尝试<a class="link" href="#compat">兼容漫游</a>，也可直接看片。</p></details>
   </div>
   <div class="folio" id="files">底本　<span>03</span></div>
   <div class="prose"><h2>带走这个世界</h2>
@@ -43,6 +48,7 @@
    <a class="row" href="https://github.com/wanglu2016/mizhou/releases/download/v1.0/Mizhou.wav"><b>独立声音</b><span>工程内已打包 · 可同目录备用　↓</span></a>
    <a class="row" href="https://github.com/wanglu2016/mizhou/releases/tag/v1.0"><b>全部文件</b><span>校验值与源码　↗</span></a>
    <a class="row" href="https://github.com/wanglu2016/mizhou#操作"><b>说明书</b><span>运行、复建与限制　↗</span></a>
+   <a class="row" href="https://github.com/wanglu2016/mizhou/archive/refs/heads/main.zip"><b>最新网页源码</b><span>含兼容漫游与复建脚本　↓</span></a>
    <p class="margin">影片以 Blender 生成的三维几何和动画为基础，使用独立光线追踪程序渲染。网页采用实时光照，地形、枝叶、阴影与水面有所简化。人物与动物为程序塑形，近看有明显的模型感。</p>
    <a href="#home" class="link">回到卷首 ↑</a>
   </div>
@@ -62,12 +68,12 @@
  </div>
  <button hidden id="reveal" aria-label="恢复操作栏">☰</button>
  <aside id="guide" hidden><button id="closeGuide">×</button><h2>离开镜头</h2>
- <p>单指或鼠标拖动环顾。按 W A S D 移动，Q 降 E 升，Shift 加速，滚轮可前后飞。键盘 1 至 9 切换机位。手机长按下方方向键。</p>
+ <p>单指或鼠标拖动环顾。按 W A S D 移动，Q 降 E 升，Shift 加速，滚轮可前后飞。键盘 1 至 9 切换机位。手机长按下方方向键，横滑机位栏查看更多。</p>
  <p>空格暂停，左右键逐帧检查。任意时刻可进入「同刻双窗」并改变左窗机位。右窗从高处追随行列，「相望」模式则从马背回望。竖屏时右窗在下方。耳机里听见的是主视角的声音。</p>
  <p>队列人数可改。点「道旁」再点「等队尾」，从第一排开始数。这里是空间实验，人数和速度均为设定。</p>
  <p>自由飞行允许穿模，点机位即可复位。按 H 隐藏界面。主场景位于约 350 米长的道路两边。</p><button id="experiment">等队尾</button></aside>
  </div>
 <div id="loading" hidden><div><i>入<br>境</i><h2 id="status">正在展开密州</h2><progress id="progress" max="1" value="0"></progress><p id="tip">风从黄茅上过</p><a href="#home">返回卷首</a>　<a href="#film">直接看片</a>　<button id="retry" hidden>重试</button></div></div>
 <div id="cinema" hidden><div class="box"><div class="cinHead"><button id="closeFilm">← 返回</button><span>江城子 · 密州出猎</span><span>01:00</span></div><video playsinline preload="none" poster="cover.jpg" controls></video><div class="cinFoot"><button id="enterFrame">从这一帧进入　→</button><a href="https://github.com/wanglu2016/mizhou/releases/download/v1.0/Mizhou-4K.mp4">下载 4K 原片 ↓</a></div><p id="filmStatus"></p></div></div>
-<script src="main.js"></script>
+<script src="main.js?v=2"></script>
 </body></html>
